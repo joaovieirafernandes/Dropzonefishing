@@ -1,0 +1,6 @@
+/* Newest files when online, saved copy when offline */
+const C='dropzone-1',F=["./", "coast.json", "fish/bass.webp", "fish/blackbream.webp", "fish/conger.webp", "fish/gilthead.webp", "fish/johndory.webp", "fish/mackerel.webp", "fish/mullet.webp", "fish/pollack.webp", "fish/redmullet.webp", "fish/sargo.webp", "fish/turbot.webp", "fish/wrasse.webp", "fish3d.js", "fonts/barlow400.woff2", "fonts/barlow500.woff2", "fonts/barlow700.woff2", "fonts/russo.woff2", "fonts/saira.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "manifest.webmanifest", "pt.json", "scene.js", "three.min.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dropzone-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
